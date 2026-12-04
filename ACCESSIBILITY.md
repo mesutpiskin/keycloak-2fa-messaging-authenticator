@@ -87,7 +87,7 @@ We have not tested specific combinations of browsers and assistive technologies.
 - **Field errors are not connected to the field.** On the code pages, the error is announced when it appears, but screen readers do not read it again when moving back to the field.
 - **The code expires.** With the default settings, people who need more time to switch apps, read the message, or type may run out of time. Administrators can increase `otp.ttl` and lower `otp.resend.cooldown`.
 - **Codes arrive only by the configured channel.** People who cannot use SMS or the configured messaging app cannot receive a code. Administrators can offer another channel or another second factor in the Keycloak authentication flow.
-- **Translations:** login screens and code messages are available in Arabic, English, French, and Turkish only. Other languages fall back to English.
+- **Translations:** login screens and code messages are available in Arabic, Dutch, English, French, and Turkish only. Other languages fall back to English. PR's are welcome to add support for more languages.
 
 These limitations are open for contributions.
 
