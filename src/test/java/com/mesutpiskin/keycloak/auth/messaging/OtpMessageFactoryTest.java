@@ -26,7 +26,7 @@ class OtpMessageFactoryTest {
     private static final String ENGLISH = "Your verification code is: 123456 (valid for 1800 seconds).";
 
     @ParameterizedTest
-    @ValueSource(strings = {"en", "tr"})
+    @ValueSource(strings = {"ar", "en", "fr", "tr"})
     @DisplayName("every bundle formats the code and the TTL into the message")
     void localizedText(String language) throws IOException {
         OtpMessage message = createWith(Locale.forLanguageTag(language), bundle(language), bundle("en"));
