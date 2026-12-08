@@ -47,8 +47,7 @@ public class SignalMessageSender implements MessageSender {
             throw new MessageDeliveryException("Signal is not configured (signal.cli.rest.url/from.number required)");
         }
 
-        String text = "Your verification code is: " + message.getCode()
-                + " (valid for " + message.getTtlSeconds() + " seconds).";
+        String text = message.getText();
         String body = "{\"message\":\"" + jsonEscape(text)
                 + "\",\"number\":\"" + jsonEscape(fromNumber)
                 + "\",\"recipients\":[\"" + jsonEscape(message.getTo()) + "\"]}";
@@ -79,8 +78,22 @@ public class SignalMessageSender implements MessageSender {
         return t.endsWith("/") ? t.substring(0, t.length() - 1) : t;
     }
 
-    private static String jsonEscape(String s) {
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
+    static String jsonEscape(String s) {
+        StringBuilder sb = new StringBuilder(s.length());
+        for (char c : s.toCharArray()) {
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }

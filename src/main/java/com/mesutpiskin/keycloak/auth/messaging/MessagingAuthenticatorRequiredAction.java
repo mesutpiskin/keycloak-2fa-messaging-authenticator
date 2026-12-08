@@ -1,7 +1,6 @@
 package com.mesutpiskin.keycloak.auth.messaging;
 
 import com.mesutpiskin.keycloak.auth.messaging.model.MessageChannel;
-import com.mesutpiskin.keycloak.auth.messaging.model.OtpMessage;
 import com.mesutpiskin.keycloak.auth.messaging.service.MessageDeliveryException;
 import com.mesutpiskin.keycloak.auth.messaging.service.MessageSender;
 import com.mesutpiskin.keycloak.auth.messaging.service.MessageSenderRegistry;
@@ -176,7 +175,8 @@ public class MessagingAuthenticatorRequiredAction implements RequiredActionProvi
             try {
                 String providerId = resolveProviderId(channel, cfg);
                 MessageSender sender = MessageSenderRegistry.loadFromServiceLoader().getSender(channel, providerId, cfg);
-                sender.send(OtpMessage.builder().to(contact).code(code).ttlSeconds(ttl).build());
+                sender.send(OtpMessageFactory.create(
+                        context.getSession(), context.getRealm(), context.getUser(), contact, code, ttl));
             } catch (MessageDeliveryException | RuntimeException | LinkageError e) {
                 logger.errorf(e, "Setup OTP delivery failed for channel=%s", channel);
                 context.challenge(setupForm(context, channel).setError("messaging-authenticator-setup-send-error").createForm(SETUP_TEMPLATE));

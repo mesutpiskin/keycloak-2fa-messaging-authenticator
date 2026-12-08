@@ -47,8 +47,7 @@ public class TelegramMessageSender implements MessageSender {
             throw new MessageDeliveryException("Telegram is not configured (telegram.bot.token required)");
         }
 
-        String text = "Your verification code is: " + message.getCode()
-                + " (valid for " + message.getTtlSeconds() + " seconds).";
+        String text = message.getText();
         String url = "https://api.telegram.org/bot" + botToken + "/sendMessage";
         String body = "chat_id=" + URLEncoder.encode(message.getTo(), StandardCharsets.UTF_8)
                 + "&text=" + URLEncoder.encode(text, StandardCharsets.UTF_8);
