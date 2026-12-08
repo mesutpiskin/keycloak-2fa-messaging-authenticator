@@ -1,7 +1,6 @@
 package com.mesutpiskin.keycloak.auth.messaging;
 
 import com.mesutpiskin.keycloak.auth.messaging.model.MessageChannel;
-import com.mesutpiskin.keycloak.auth.messaging.model.OtpMessage;
 import com.mesutpiskin.keycloak.auth.messaging.service.MessageDeliveryException;
 import com.mesutpiskin.keycloak.auth.messaging.service.MessageSender;
 import com.mesutpiskin.keycloak.auth.messaging.service.MessageSenderRegistry;
@@ -79,7 +78,8 @@ public class MessagingAuthenticatorForm extends AbstractUsernameFormAuthenticato
             try {
                 MessageSender sender = MessageSenderRegistry.loadFromServiceLoader()
                         .getSender(channel, providerId, config);
-                sender.send(OtpMessage.builder().to(contact).code(code).ttlSeconds(ttl).build());
+                sender.send(OtpMessageFactory.create(
+                        context.getSession(), context.getRealm(), context.getUser(), contact, code, ttl));
             } catch (MessageDeliveryException | RuntimeException | LinkageError e) {
                 // A misconfigured or unloadable provider must not surface as an uncaught
                 // server error; the user still gets the code form and can retry or resend.

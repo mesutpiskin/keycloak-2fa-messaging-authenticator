@@ -49,8 +49,7 @@ public class WhatsAppMessageSender implements MessageSender {
             throw new MessageDeliveryException("WhatsApp is not configured (whatsapp.api.url/token/from.number required)");
         }
 
-        String text = "Your verification code is: " + message.getCode()
-                + " (valid for " + message.getTtlSeconds() + " seconds).";
+        String text = message.getText();
         String to = message.getTo().startsWith("+") ? message.getTo().substring(1) : message.getTo();
         String body = "{\"messaging_product\":\"whatsapp\",\"to\":\"" + jsonEscape(to)
                 + "\",\"type\":\"text\",\"text\":{\"body\":\"" + jsonEscape(text) + "\"}}";
@@ -76,8 +75,22 @@ public class WhatsAppMessageSender implements MessageSender {
         }
     }
 
-    private static String jsonEscape(String s) {
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
+    static String jsonEscape(String s) {
+        StringBuilder sb = new StringBuilder(s.length());
+        for (char c : s.toCharArray()) {
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }

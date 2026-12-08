@@ -56,8 +56,7 @@ public class VonageMessageSender implements MessageSender {
         if (!isAvailable()) {
             throw new MessageDeliveryException("Vonage is not configured (apiKey/apiSecret/fromNumber required)");
         }
-        String text = "Your verification code is: " + message.getCode()
-                + " (valid for " + message.getTtlSeconds() + " seconds).";
+        String text = message.getText();
 
         Map<String, String> form = new LinkedHashMap<>();
         form.put("api_key", apiKey);

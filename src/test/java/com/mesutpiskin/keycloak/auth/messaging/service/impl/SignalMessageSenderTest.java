@@ -89,4 +89,10 @@ class SignalMessageSenderTest {
         assertThrows(MessageDeliveryException.class,
                 () -> s.send(OtpMessage.builder().to("+15551234567").code("1").ttlSeconds(60).build()));
     }
+
+    @Test @DisplayName("jsonEscape escapes every control character")
+    void jsonEscapeControlChars() {
+        assertEquals("a\\\"b\\\\c\\nd\\u000ce\\u0000f",
+                SignalMessageSender.jsonEscape("a\"b\\c\nd\fe\u0000f"));
+    }
 }

@@ -54,7 +54,7 @@ public class TwilioMessageSender implements MessageSender {
             throw new MessageDeliveryException("Twilio is not configured (accountSid/authToken/fromNumber required)");
         }
 
-        String body = buildBody(message.getCode(), message.getTtlSeconds());
+        String body = message.getText();
 
         Map<String, String> form = new LinkedHashMap<>();
         form.put("To", message.getTo());
@@ -88,10 +88,6 @@ public class TwilioMessageSender implements MessageSender {
             Thread.currentThread().interrupt();
             throw new MessageDeliveryException("Interrupted while sending Twilio SMS", e);
         }
-    }
-
-    private static String buildBody(String code, int ttlSeconds) {
-        return "Your verification code is: " + code + " (valid for " + ttlSeconds + " seconds).";
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }

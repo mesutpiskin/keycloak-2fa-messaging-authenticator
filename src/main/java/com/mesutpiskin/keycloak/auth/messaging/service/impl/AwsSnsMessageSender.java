@@ -50,8 +50,7 @@ public class AwsSnsMessageSender implements MessageSender {
         if (!isAvailable()) {
             throw new MessageDeliveryException("AWS SNS is not configured (region/accessKeyId/secretAccessKey required)");
         }
-        String body = "Your verification code is: " + message.getCode()
-                + " (valid for " + message.getTtlSeconds() + " seconds).";
+        String body = message.getText();
 
         try (SnsClient client = clientFactory.apply(config)) {
             client.publish(PublishRequest.builder().phoneNumber(message.getTo()).message(body).build());
